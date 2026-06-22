@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Mission control palette — stored as space-separated RGB so Tailwind's
+     color-opacity modifiers (e.g. bg-cyan/10) work against them. */
+  --color-bg: 8 12 16;
+  --color-surface: 13 17 23;
+  --color-line: 28 42 58;
+  --color-cyan: 0 217 255;
+  --color-success: 0 255 148;
+  --color-warning: 255 184 0;
+  --color-danger: 255 69 96;
+  --color-ink: 230 237 243;
+  --color-muted: 125 143 163;
+}
+
+html {
+  height: 100%;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: rgb(var(--color-bg));
+  color: rgb(var(--color-ink));
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+html {
+  color-scheme: dark;
+}
+
+/* Signature element: a faint coordinate-grid texture that breathes slowly,
+   like a radar sweep. Pure CSS — two 1px line gradients, masked to a soft
+   radial vignette so it fades out at the edges instead of tiling visibly. */
+.grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(var(--color-line) / 0.7) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--color-line) / 0.7) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 35%, black 35%, transparent 85%);
+  mask-image: radial-gradient(ellipse 70% 55% at 50% 35%, black 35%, transparent 85%);
+  animation: grid-pulse 9s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes grid-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.85; }
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.cursor-blink {
+  animation: blink 1s steps(1) infinite;
+}
+
+/* Markdown output inside agent terminal boxes — keep it monospace and on
+   the mission-control palette instead of default browser styling. */
+.agent-output-content {
+  font-family: var(--font-mono), monospace;
+  color: rgb(var(--color-ink));
+}
+
+.agent-output-content > *:first-child {
+  margin-top: 0;
+}
+
+.agent-output-content p {
+  margin-bottom: 0.5em;
+}
+
+.agent-output-content strong {
+  color: rgb(var(--color-cyan));
+  font-weight: 400;
+}
+
+.agent-output-content ul,
+.agent-output-content ol {
+  padding-left: 1.25em;
+  margin-bottom: 0.5em;
+}
+
+.agent-output-content li {
+  margin-bottom: 0.25em;
+}
+
+.agent-output-content h1,
+.agent-output-content h2,
+.agent-output-content h3 {
+  font-size: 1.05em;
+  color: rgb(var(--color-cyan));
+  margin-top: 0.5em;
+  margin-bottom: 0.25em;
+}

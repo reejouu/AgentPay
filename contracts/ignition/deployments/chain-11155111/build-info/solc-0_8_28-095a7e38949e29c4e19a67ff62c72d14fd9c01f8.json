@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-095a7e38949e29c4e19a67ff62c72d14fd9c01f8",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.9.0"
+  },
+  "userSourceNameMap": {
+    "contracts/Escrow.sol": "project/contracts/Escrow.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/Escrow.sol": {
+        "content": "// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.20;\r\n\r\ncontract Escrow {\r\n    address public owner;\r\n\r\n    struct Task {\r\n        address payable agent;\r\n        uint256 amount;\r\n        bool isCompleted;\r\n        bool isPaid;\r\n        string verifiedDid;  // NEW: agent's T3N verified identity\r\n    }\r\n\r\n    mapping(uint256 => Task) public tasks;\r\n    uint256 public taskCount;\r\n\r\n    event TaskCreated(uint256 taskId, address agent, uint256 amount, string verifiedDid);\r\n    event TaskCompleted(uint256 taskId);\r\n    event PaymentReleased(uint256 taskId, address agent, uint256 amount);\r\n\r\n    constructor() {\r\n        owner = msg.sender;\r\n    }\r\n\r\n    // Now requires a verified DID — task cannot be created without one\r\n    function createTask(address payable _agent, string calldata _verifiedDid) external payable {\r\n        require(msg.value > 0, \"Must lock some ETH\");\r\n        require(bytes(_verifiedDid).length > 0, \"Must provide verified agent DID\");\r\n\r\n        taskCount++;\r\n        tasks[taskCount] = Task(_agent, msg.value, false, false, _verifiedDid);\r\n        emit TaskCreated(taskCount, _agent, msg.value, _verifiedDid);\r\n    }\r\n\r\n    function markCompleted(uint256 _taskId) external {\r\n        require(msg.sender == owner, \"Only owner can mark complete\");\r\n        require(!tasks[_taskId].isCompleted, \"Already completed\");\r\n        tasks[_taskId].isCompleted = true;\r\n        emit TaskCompleted(_taskId);\r\n    }\r\n\r\n    function releasePayment(uint256 _taskId) external {\r\n        Task storage task = tasks[_taskId];\r\n        require(task.isCompleted, \"Task not completed yet\");\r\n        require(!task.isPaid, \"Already paid\");\r\n        task.isPaid = true;\r\n        task.agent.transfer(task.amount);\r\n        emit PaymentReleased(_taskId, task.agent, task.amount);\r\n    }\r\n}"
+      }
+    }
+  }
+}
